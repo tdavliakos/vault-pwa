@@ -30,7 +30,10 @@ def verify(browser,mobile):
         else: raise AssertionError('Unexpected Drive target: '+url)
     context.route('https://**/*',route_mock)
     page.goto(URL);expect(page.locator('#screen-login')).to_be_visible()
-    page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
+    deadline=time.monotonic()+20
+    while not page.evaluate('() => Boolean(navigator.serviceWorker.controller)'):
+        assert time.monotonic()<deadline, 'Service worker did not control page'
+        time.sleep(0.1)
     page.evaluate('(keys)=>{for(const k of keys){localStorage.setItem(k,"synthetic");sessionStorage.setItem(k,"synthetic")}}',LEGACY)
     page.evaluate('(v)=>localStorage.setItem("vault_encrypted_cache",v)',VECTOR['vault']);page.reload();expect(page.locator('#master-pw')).to_be_visible()
     assert page.evaluate('keys=>keys.every(k=>!localStorage.getItem(k)&&!sessionStorage.getItem(k))',LEGACY)
