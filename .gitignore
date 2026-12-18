@@ -1,0 +1,13 @@
+# Vaults, exports, environment data, and local backups must never be published.
+*.vault
+*.vault.*
+*.bak
+*.backup
+*.env
+.env.*
+__pycache__/
+.pytest_cache/
+node_modules/
+playwright-report/
+test-results/
+.venv/

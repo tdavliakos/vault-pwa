@@ -2,7 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,30 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="Vault">
 <title>Vault</title>
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+.vault-select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;margin:6px 0 10px}.safe-note{font-size:12px;line-height:1.55;color:var(--text2);margin:10px 0 16px}.topbar-btn:focus-visible,.btn-primary:focus-visible,.btn-ghost:focus-visible,.vault-select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* THEME */
 :root{--bg:#0a0a0a;--surface:#111111;--surface2:#1a1a1a;--surface3:#222222;--accent:#00c853;--accent-dim:#0a2a14;--accent-glow:rgba(0,200,83,.12);--text:#eeeeee;--text2:#aaaaaa;--text3:#888888;--border:#2a2a2a;--border-soft:#1e1e1e;--danger:#e05555;--warn:#c49a1a;--radius:14px;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 [data-theme="light"]{--bg:#f5f5f5;--surface:#ffffff;--surface2:#eeeeee;--surface3:#e0e0e0;--accent:#00a844;--accent-dim:#e8f5e9;--text:#111111;--text2:#444444;--text3:#777777;--border:#cccccc;--border-soft:#dddddd}
 
-/* SCREENSHOT PROTECTION — blur sensitive fields when app hidden */
+/* Best-effort background blur; not OS screenshot prevention. */
 .screen-hidden .field-value:not(.url-val){filter:blur(8px);transition:filter .2s}
-
-/* PIN SCREEN */
-#screen-pin{align-items:center;justify-content:center;padding:40px 24px;background:var(--bg)}
-.pin-title{font-size:20px;font-weight:600;margin-bottom:6px}
-.pin-sub{font-size:13px;color:var(--text2);margin-bottom:32px;text-align:center}
-.pin-dots{display:flex;gap:14px;margin-bottom:32px}
-.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--text3);transition:all .15s}
-.pin-dot.filled{background:var(--accent);border-color:var(--accent)}
-.pin-dot.error{background:var(--danger);border-color:var(--danger)}
-.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}
-.pin-btn{height:72px;background:var(--surface);border:1px solid var(--border);border-radius:16px;color:var(--text);font-size:22px;font-weight:500;cursor:pointer;font-family:var(--mono);transition:all .1s;display:flex;align-items:center;justify-content:center}
-.pin-btn:active{background:var(--surface3);transform:scale(.94)}
-.pin-btn.accent{color:var(--accent);border-color:rgba(0,200,83,.3)}
-.pin-alt{background:none;border:none;color:var(--text3);font-size:13px;font-family:var(--sans);cursor:pointer;margin-top:18px;text-decoration:underline}
 
 /* RECENTLY VIEWED bar */
 #recent-bar{padding:6px 12px 0;flex-shrink:0}
@@ -210,15 +198,6 @@ input::placeholder{color:var(--text3);font-family:var(--sans)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #loading p{font-size:13px;color:var(--text2)}
 
-/* BIOMETRIC */
-#screen-biometric{align-items:center;justify-content:center;padding:40px 24px;background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(0,200,83,.05) 0%,transparent 70%),var(--bg)}
-.bio-icon{font-size:56px;margin-bottom:16px}
-.bio-title{font-size:20px;font-weight:600;margin-bottom:7px}
-.bio-sub{font-size:13px;color:var(--text2);text-align:center;margin-bottom:36px;line-height:1.6}
-.bio-btn{background:var(--accent-dim);border:1.5px solid rgba(0,200,83,.3);border-radius:var(--radius);color:var(--accent);font-family:var(--sans);font-size:15px;font-weight:600;padding:16px 44px;cursor:pointer;margin-bottom:14px;transition:opacity .15s,transform .1s}
-.bio-btn:active{opacity:.8;transform:scale(.97)}
-.bio-alt{background:none;border:none;color:var(--text3);font-family:var(--sans);font-size:13px;cursor:pointer;text-decoration:underline}
-
 /* MODAL */
 .modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .modal-overlay.open{display:flex;animation:fadeIn .2s ease forwards}
@@ -249,116 +228,53 @@ input::placeholder{color:var(--text3);font-family:var(--sans)}
 <body>
 
 <div id="loading"><div class="spinner"></div><p id="loading-text">Φόρτωση…</p></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="swipe-hint"></div>
 <div id="wake-dot" title="Η οθόνη παραμένει ενεργή"></div>
-<div id="recent-chip" onclick="_clearClipNow()"><strong id="rc-label"></strong><span id="rc-sub"></span><span id="rc-cd"></span></div>
+<div id="recent-chip" data-vault-click="ui1"><strong id="rc-label"></strong><span id="rc-sub"></span><span id="rc-cd"></span></div>
 
 <!-- REFRESH MODAL -->
-<div class="modal-overlay" id="refresh-modal" onclick="modalBgClick(event,'refresh-modal')">
+<div class="modal-overlay" id="refresh-modal" data-vault-click="ui2">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div class="modal-title">🔄 Ανανέωση από Drive</div>
     <div class="input-group">
-      <label class="input-label">Master Password</label>
+      <label class="input-label" for="refresh-pw">Master Password</label>
       <div class="input-wrap">
         <input type="password" id="refresh-pw" placeholder="Εισάγετε master password…"
-               autocomplete="current-password" onkeydown="if(event.key==='Enter')doRefreshConfirm()">
-        <button class="pw-toggle" onclick="toggleFPw('refresh-pw')">👁</button>
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-vault-keydown="ui3">
+        <button class="pw-toggle" type="button" aria-label="Εμφάνιση ή απόκρυψη κωδικού" data-vault-click="ui4">👁</button>
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('refresh-modal')">Ακύρωση</button>
-      <button class="btn-primary" onclick="doRefreshConfirm()">Ανανέωση</button>
+      <button class="btn-cancel" data-vault-click="ui5">Ακύρωση</button>
+      <button class="btn-primary" data-vault-click="ui6">Ανανέωση</button>
     </div>
   </div>
 </div>
 
-<!-- CHANGE MASTER PASSWORD -->
-<div class="modal-overlay" id="change-master-modal" onclick="modalBgClick(event,'change-master-modal')">
-  <div class="modal-sheet">
-    <div class="modal-handle"></div>
-    <div class="modal-title">🔑 Αλλαγή Master Password</div>
-    <div class="input-group">
-      <label class="input-label">Τρέχον Master Password</label>
-      <div class="input-wrap">
-        <input type="password" id="chg-current-pw" placeholder="Μπορεί να μείνει κενό" autocomplete="current-password">
-        <button class="pw-toggle" onclick="toggleFPw('chg-current-pw')">👁</button>
-      </div>
-      <div style="font-size:12px;color:var(--text3);margin-top:7px">Το τρέχον password έχει φορτωθεί από το ενεργό session. Μπορείς να το αφήσεις κενό.</div>
-    </div>
-    <div class="input-group">
-      <label class="input-label">Νέο Master Password</label>
-      <div class="input-wrap">
-        <input type="password" id="chg-new-pw" placeholder="Νέο password" autocomplete="new-password" oninput="updateChangePwStrength()">
-        <button class="pw-toggle" onclick="toggleFPw('chg-new-pw')">👁</button>
-      </div>
-      <div id="chg-strength-label" style="font-size:12px;color:var(--text2);margin-top:7px">Χρησιμοποίησε ισχυρό password.</div>
-      <div style="height:3px;background:var(--surface3);border-radius:2px;margin-top:7px;overflow:hidden"><div id="chg-strength-bar" style="height:100%;width:0%;background:var(--danger);transition:width .2s, background .2s"></div></div>
-    </div>
-    <div class="input-group">
-      <label class="input-label">Επιβεβαίωση νέου password</label>
-      <div class="input-wrap">
-        <input type="password" id="chg-confirm-pw" placeholder="Επανάληψη νέου password" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitChangeMasterPassword()">
-        <button class="pw-toggle" onclick="toggleFPw('chg-confirm-pw')">👁</button>
-      </div>
-    </div>
-    <div id="chg-error" style="display:none;background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.25);border-radius:10px;color:#ff7070;font-size:13px;padding:10px 12px;margin-top:8px"></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeChangeMasterModal()">Ακύρωση</button>
-      <button class="btn-primary" id="chg-submit-btn" onclick="submitChangeMasterPassword()">Αλλαγή</button>
-    </div>
-  </div>
-</div>
-
-<!-- PIN UNLOCK -->
-<div class="screen" id="screen-pin">
-  <div class="pin-title">PIN Ξεκλείδωμα</div>
-  <div class="pin-sub">Εισάγετε 4ψήφιο PIN</div>
-  <div class="pin-dots" id="pin-dots">
-    <div class="pin-dot" id="pd0"></div>
-    <div class="pin-dot" id="pd1"></div>
-    <div class="pin-dot" id="pd2"></div>
-    <div class="pin-dot" id="pd3"></div>
-  </div>
-  <div class="pin-pad">
-    <button class="pin-btn" onclick="pinKey('1')">1</button>
-    <button class="pin-btn" onclick="pinKey('2')">2</button>
-    <button class="pin-btn" onclick="pinKey('3')">3</button>
-    <button class="pin-btn" onclick="pinKey('4')">4</button>
-    <button class="pin-btn" onclick="pinKey('5')">5</button>
-    <button class="pin-btn" onclick="pinKey('6')">6</button>
-    <button class="pin-btn" onclick="pinKey('7')">7</button>
-    <button class="pin-btn" onclick="pinKey('8')">8</button>
-    <button class="pin-btn" onclick="pinKey('9')">9</button>
-    <button class="pin-btn" onclick="pinKey('clear')" style="font-size:13px;color:var(--text3)">CLR</button>
-    <button class="pin-btn" onclick="pinKey('0')">0</button>
-    <button class="pin-btn accent" onclick="pinKey('del')">⌫</button>
-  </div>
-  <button class="pin-alt" onclick="showScreen('screen-login');showPwSection()">Χρήση Master Password</button>
-</div>
 
 <!-- PASSWORD GENERATOR -->
-<div class="modal-overlay" id="gen-modal" onclick="modalBgClick(event,'gen-modal')">
+<div class="modal-overlay" id="gen-modal" data-vault-click="ui7">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div class="modal-title">🎲 Password Generator</div>
     <div class="gen-len-row">
       <label>Μήκος</label>
-      <input type="range" id="gen-len" min="8" max="32" value="16" oninput="genPw()">
-      <span id="gen-len-val">16</span>
+      <input type="range" id="gen-len" min="12" max="64" value="20" data-vault-input="ui8">
+      <span id="gen-len-val">20</span>
     </div>
     <div class="gen-options">
-      <label class="gen-opt"><input type="checkbox" id="gen-upper" checked onchange="genPw()"> A–Z</label>
-      <label class="gen-opt"><input type="checkbox" id="gen-lower" checked onchange="genPw()"> a–z</label>
-      <label class="gen-opt"><input type="checkbox" id="gen-num" checked onchange="genPw()"> 0–9</label>
-      <label class="gen-opt"><input type="checkbox" id="gen-sym" checked onchange="genPw()"> !@#$%</label>
+      <label class="gen-opt"><input type="checkbox" id="gen-upper" checked data-vault-change="ui9"> A–Z</label>
+      <label class="gen-opt"><input type="checkbox" id="gen-lower" checked data-vault-change="ui10"> a–z</label>
+      <label class="gen-opt"><input type="checkbox" id="gen-num" checked data-vault-change="ui11"> 0–9</label>
+      <label class="gen-opt"><input type="checkbox" id="gen-sym" checked data-vault-change="ui12"> !@#$%</label>
     </div>
-    <div class="gen-result" id="gen-result" onclick="copyGenPw()" title="Tap για αντιγραφή"></div>
+    <div class="gen-result" id="gen-result" data-vault-click="ui13" title="Tap για αντιγραφή"></div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('gen-modal')">Κλείσιμο</button>
-      <button class="btn-primary" onclick="genPw()">🔄 Νέο</button>
-      <button class="btn-primary" style="background:var(--accent)" onclick="copyGenPw()">⎘ Copy</button>
+      <button class="btn-cancel" data-vault-click="ui14">Κλείσιμο</button>
+      <button class="btn-primary" data-vault-click="ui15">🔄 Νέο</button>
+      <button class="btn-primary" style="background:var(--accent)" data-vault-click="ui16">⎘ Copy</button>
     </div>
   </div>
 </div>
@@ -367,10 +283,10 @@ input::placeholder{color:var(--text3);font-family:var(--sans)}
 <div class="screen" id="screen-login">
   <div class="login-logo">🔐</div>
   <div class="login-title">Vault</div>
-  <div class="login-sub">Password Manager</div>
+  <div class="login-sub">Password Manager · Μόνο ανάγνωση</div>
   <div class="login-card">
     <div id="gdrive-section">
-      <button class="btn-ghost" onclick="signInGoogle()">
+      <button class="btn-ghost" data-vault-click="ui17">
         <svg width="17" height="17" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -380,31 +296,32 @@ input::placeholder{color:var(--text3);font-family:var(--sans)}
         Σύνδεση με Google
       </button>
     </div>
+    <p id="cache-warning" class="safe-note" style="display:none">Η σύνδεση Google διαγράφει το τοπικό αντίγραφο. Βεβαιώσου ότι έχεις λειτουργικό αντίγραφο στο Drive.</p>
+    <div id="drive-file-section" style="display:none" class="input-group">
+      <label class="input-label" for="drive-query">Όνομα ή αρχή ονόματος αρχείου Vault</label>
+      <input id="drive-query" class="vault-select" type="text" value="passwords" maxlength="120" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-vault-keydown="ui33">
+      <label class="input-label" for="drive-file">Αρχείο Vault στο Drive</label>
+      <select id="drive-file" class="vault-select" data-vault-change="ui18" aria-label="Επιλογή αρχείου Vault"></select>
+      <button class="btn-ghost" id="drive-retry" data-vault-click="ui19" type="button">Αναζήτηση αρχείων</button>
+      <button class="btn-ghost" id="drive-signout" data-vault-click="ui20" type="button">← Αλλαγή λογαριασμού</button>
+    </div>
     <div id="pw-section" style="display:none">
       <div class="input-group">
-        <label class="input-label">Master Password</label>
+        <label class="input-label" for="master-pw">Master Password</label>
         <div class="input-wrap">
           <input type="password" id="master-pw" placeholder="Εισάγετε master password…"
-                 autocomplete="current-password" onkeydown="if(event.key==='Enter')doUnlock()">
-          <button class="pw-toggle" onclick="toggleFPw('master-pw')">👁</button>
+                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-vault-keydown="ui21">
+          <button class="pw-toggle" type="button" aria-label="Εμφάνιση ή απόκρυψη κωδικού" data-vault-click="ui22">👁</button>
         </div>
       </div>
-      <button class="btn-primary" id="btn-unlock" onclick="doUnlock()">Άνοιγμα Vault</button>
-      <button class="btn-ghost" onclick="signOutGoogle()" style="font-size:12px">← Αλλαγή λογαριασμού</button>
+      <button class="btn-primary" id="btn-unlock" data-vault-click="ui23">Άνοιγμα Vault</button>
+      <button class="btn-ghost" data-vault-click="ui24" style="font-size:12px">Διαγραφή τοπικού αντιγράφου / αλλαγή λογαριασμού</button>
     </div>
-    <div class="login-error" id="login-error"></div>
-    <div class="login-status" id="login-status"></div>
+    <div class="login-error" id="login-error" role="alert"></div>
+    <div class="login-status" id="login-status" role="status" aria-live="polite"></div>
   </div>
 </div>
 
-<!-- BIOMETRIC -->
-<div class="screen" id="screen-biometric">
-  <div class="bio-icon">👆</div>
-  <div class="bio-title">Γρήγορο Ξεκλείδωμα</div>
-  <div class="bio-sub">Χρησιμοποίησε δακτυλικό αποτύπωμα<br>ή PIN για πρόσβαση</div>
-  <button class="bio-btn" onclick="doBiometric()">🔓 Ξεκλείδωμα</button>
-  <button class="bio-alt" onclick="showScreen('screen-login');showPwSection()">Χρήση Master Password</button>
-</div>
 
 <!-- MAIN -->
 <div class="screen" id="screen-main">
@@ -412,16 +329,15 @@ input::placeholder{color:var(--text3);font-family:var(--sans)}
     <div class="topbar-logo">🔐</div>
     <div class="search-wrap">
       <span class="s-icon">⌕</span>
-      <input type="search" id="search-input" placeholder="Αναζήτηση…"
-             oninput="onSearchInput()" autocomplete="off" autocorrect="off"
+      <input type="search" id="search-input" placeholder="Αναζήτηση…" aria-label="Αναζήτηση στο vault"
+             data-vault-input="ui25" autocomplete="off" autocorrect="off"
              autocapitalize="off" spellcheck="false">
-      <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+      <button class="search-clear" id="search-clear" aria-label="Καθαρισμός αναζήτησης" data-vault-click="ui26">✕</button>
     </div>
-    <button class="topbar-btn" onclick="openGenModal()" title="Password Generator">🎲</button>
-    <button class="topbar-btn" id="btn-refresh" onclick="openRefreshModal()" title="Ανανέωση">🔄</button>
-    <button class="topbar-btn" id="btn-change-master" onclick="openChangeMasterModal()" title="Αλλαγή Master Password">🔑</button>
-    <button class="topbar-btn" onclick="lockVault()" title="Κλείδωμα">🔒</button>
-    <button class="topbar-btn" id="btn-theme" onclick="toggleTheme()" title="Θέμα">☀️</button>
+    <button class="topbar-btn" data-vault-click="ui27" title="Password Generator">🎲</button>
+    <button class="topbar-btn" id="btn-refresh" data-vault-click="ui28" title="Ανανέωση">🔄</button>
+    <button class="topbar-btn" data-vault-click="ui29" title="Κλείδωμα">🔒</button>
+    <button class="topbar-btn" id="btn-theme" data-vault-click="ui30" title="Θέμα">☀️</button>
   </div>
   <div id="lock-banner">⏱ Αυτόματο κλείδωμα σε <span id="lock-cd"></span></div>
   <div class="vault-info-row" id="vault-info-row" style="display:none">
@@ -437,1234 +353,19 @@ input::placeholder{color:var(--text3);font-family:var(--sans)}
 <!-- DETAIL -->
 <div class="screen" id="screen-detail">
   <div class="detail-topbar">
-    <button class="btn-back" onclick="goBack()">‹</button>
+    <button class="btn-back" aria-label="Πίσω" data-vault-click="ui31">‹</button>
     <div class="detail-title-wrap">
       <div class="detail-entry-title" id="det-title"></div>
       <div class="detail-entry-cat"   id="det-cat"></div>
     </div>
-    <button class="btn-share" id="det-share-btn" title="Share URL" onclick="shareEntryUrl()">⬆</button>
+    <button class="btn-share" id="det-share-btn" title="Share URL" data-vault-click="ui32">⬆</button>
     <button class="field-btn" id="det-fav-btn" style="font-size:18px" title="Favorite"></button>
   </div>
   <div class="detail-scroll" id="detail-scroll"></div>
 </div>
 
-<script>
-/* ══ CONFIG ══ */
-const CLIENT_ID  = '342666465731-ra1slcsblprck74jvur2gs31fc7hueud.apps.googleusercontent.com';
-const SCOPE      = 'https://www.googleapis.com/auth/drive';
-const AUTO_LOCK  = 5 * 60 * 1000;
-const WARN_BEFORE= 60 * 1000;
-const CACHE_KEY  = 'vault_encrypted_cache';
-const SESSION_KEY= 'vault_session';
-const BIO_KEY    = 'bio_master_v2';
-const BIO_DEV_KEY= 'bio_device_key';
-const CAT_ICONS  = {'ALL':'✦','WHM Login':'⚡','Hosting / cPanel':'🖥','WordPress Sites':'🌐','Domains':'🔗','VMs / Servers':'🖧','Services / Proxies':'🔀','Apps & Themes':'🎨','IT Support':'🔧','General':'📁'};
-const AV_COLORS  = ['#1e3a5f','#2d4f3e','#4a2d4f','#3d2d1e','#1e3d4a','#3d3d1e','#4a1e2d','#2d3d4a'];
-const FAVICON_BASE = 'https://www.google.com/s2/favicons?sz=64&domain=';
 
-/* ══ STATE ══ */
-let vaultData=null,allEntries=[],filteredEntries=[],currentCat='ALL';
-let lockTimer=null,warnTimer=null,cdTimer=null,lockHapticTimer=null;
-let currentEntry=null,googleToken=null,_sessionPw=null;
-const _totpIvs=[];
-let _recentChipTimer=null;
-// Keyboard nav
-let _kbIdx=-1;
 
-/* ══ INIT ══ */
-window.addEventListener('load',async()=>{
-  hideLoading();
-  const sess=sessionStorage.getItem(SESSION_KEY);
-  if(sess){try{vaultData=JSON.parse(sess);buildEntries();showScreen('screen-main');resetLockTimer();_bindKb();return;}catch(e){}}
-  if(await hasPin()){showScreen('screen-pin');return;}
-  if(await hasBiometric()&&localStorage.getItem(BIO_KEY)){showScreen('screen-biometric');return;}
-  showScreen('screen-login');
-  const tk=localStorage.getItem('google_token'),exp=parseInt(localStorage.getItem('google_token_expiry')||'0');
-  if(tk&&Date.now()<exp){googleToken=tk;showPwSection();}
-});
-
-/* ══ KEYBOARD SHORTCUTS ══ */
-function _bindKb(){
-  document.addEventListener('keydown',e=>{
-    if(!vaultData)return;
-    const onMain=document.getElementById('screen-main').classList.contains('active');
-    const onDetail=document.getElementById('screen-detail').classList.contains('active');
-    const searchEl=document.getElementById('search-input');
-    const isInput=document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName);
-
-    // / → focus search (on main screen)
-    if(e.key==='/'&&onMain&&!isInput){e.preventDefault();searchEl.focus();return;}
-    // Escape → back / clear search
-    if(e.key==='Escape'){
-      if(onDetail){goBack();return;}
-      if(searchEl.value){clearSearch();return;}
-    }
-    // Arrow keys → navigate list
-    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&onMain&&!isInput){
-      e.preventDefault();
-      const items=document.querySelectorAll('.entry-item');
-      if(!items.length)return;
-      if(e.key==='ArrowDown')_kbIdx=Math.min(_kbIdx+1,items.length-1);
-      else _kbIdx=Math.max(_kbIdx-1,0);
-      items.forEach((el,i)=>el.style.outline=i===_kbIdx?'2px solid var(--accent)':'');
-      items[_kbIdx].scrollIntoView({block:'nearest'});
-      return;
-    }
-    // Enter → open focused item
-    if(e.key==='Enter'&&onMain&&!isInput&&_kbIdx>=0){
-      const items=document.querySelectorAll('.entry-item');
-      if(items[_kbIdx])items[_kbIdx].click();
-      return;
-    }
-    // C → copy password of focused/current entry
-    if(e.key==='c'&&!isInput){
-      const entry=onDetail?currentEntry?.entry:((_kbIdx>=0&&filteredEntries[_kbIdx])?filteredEntries[_kbIdx].entry:null);
-      if(entry){const pw=getEntryPw(entry);if(pw){copyToClipboard(pw,'Password',entry);}}
-      return;
-    }
-  });
-}
-
-/* ══ GOOGLE AUTH ══ */
-function signInGoogle(){
-  // Build redirect_uri carefully — GitHub Pages needs exact match
-  // Remove trailing slash, always use index.html path
-  let base = location.origin + location.pathname;
-  if(base.endsWith('/')) base = base.slice(0,-1);
-  // If path ends with index.html, keep it; otherwise add it
-  if(!base.endsWith('index.html')) base = base.replace(/\/?$/, '/index.html');
-  const params = new URLSearchParams({
-    client_id: CLIENT_ID,
-    redirect_uri: base,
-    response_type: 'token',
-    scope: SCOPE,
-    prompt: 'select_account',
-    // include_granted_scopes helps on Android re-auth
-    include_granted_scopes: 'true'
-  });
-  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
-}
-(function handleOAuth(){
-  const h=new URLSearchParams(location.hash.slice(1));
-  // Also check for error param (e.g. redirect_uri_mismatch)
-  const err = h.get('error');
-  if(err){
-    console.error('OAuth error:', err, h.get('error_description'));
-    // Show friendly message instead of silent fail
-    setTimeout(()=>{
-      const el = document.getElementById('gdrive-section');
-      if(el){
-        let errDiv = document.getElementById('oauth-error-msg');
-        if(!errDiv){
-          errDiv = document.createElement('p');
-          errDiv.id = 'oauth-error-msg';
-          errDiv.style.cssText = 'color:#e05555;font-size:13px;margin:8px 0;text-align:center';
-          el.appendChild(errDiv);
-        }
-        errDiv.textContent = 'Google login error: ' + err + (err==='redirect_uri_mismatch'?' — Check Google Console authorized URIs':'');
-      }
-    }, 200);
-    return;
-  }
-  if(!h.get('access_token'))return;
-  googleToken=h.get('access_token');
-  const exp=Date.now()+parseInt(h.get('expires_in')||'3600')*1000;
-  localStorage.setItem('google_token',googleToken);
-  localStorage.setItem('google_token_expiry',exp);
-  history.replaceState(null,'',location.pathname);
-  showPwSection();
-})();
-function signOutGoogle(){
-  localStorage.removeItem('google_token');localStorage.removeItem('google_token_expiry');
-  googleToken=null;
-  document.getElementById('pw-section').style.display='none';
-  document.getElementById('gdrive-section').style.display='block';
-}
-function showPwSection(){
-  document.getElementById('gdrive-section').style.display='none';
-  document.getElementById('pw-section').style.display='block';
-  const exp=parseInt(localStorage.getItem('google_token_expiry')||'0');
-  const rem=Math.max(0,Math.round((exp-Date.now())/60000));
-  setStatus(`✓ Google Drive  ·  token: ${rem}λ`);
-  setTimeout(()=>document.getElementById('master-pw').focus(),120);
-}
-
-/* ══ GOOGLE DRIVE ══ */
-async function findVaultFile(){
-  const q=encodeURIComponent("name='passwords.vault' and trashed=false");
-  const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime+desc&pageSize=10`,
-    {headers:{Authorization:'Bearer '+googleToken}});
-  if(!r.ok)throw new Error('Drive API error: '+r.status);
-  const d=await r.json();
-  if(d.files?.length){d.files.sort((a,b)=>new Date(b.modifiedTime)-new Date(a.modifiedTime));return d.files[0];}
-  const q2=encodeURIComponent("name contains '.vault' and trashed=false");
-  const r2=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q2}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime+desc&pageSize=20`,
-    {headers:{Authorization:'Bearer '+googleToken}});
-  const d2=await r2.json();
-  const vf=(d2.files||[]).filter(f=>f.name.endsWith('.vault'));
-  if(!vf.length)throw new Error('Δεν βρέθηκε vault αρχείο στο Google Drive');
-  vf.sort((a,b)=>new Date(b.modifiedTime)-new Date(a.modifiedTime));return vf[0];
-}
-async function downloadVaultFile(id){
-  const r=await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,
-    {headers:{Authorization:'Bearer '+googleToken}});
-  if(r.status===401){localStorage.removeItem('google_token');localStorage.removeItem('google_token_expiry');googleToken=null;throw new Error('Token έληξε — κάνε ξανά login');}
-  if(!r.ok)throw new Error(`Download failed (${r.status})`);
-  const buf=await r.arrayBuffer();
-  if(buf.byteLength<100)throw new Error('Το αρχείο φαίνεται κενό');
-  return buf;
-}
-
-/* ══ CRYPTO ══ */
-async function deriveKey(pw,salt){
-  const enc=new TextEncoder();
-  const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
-  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:480000},m,256);
-  return new Uint8Array(b);
-}
-function b64uDec(s){
-  s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
-  const bin=atob(s),a=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;
-}
-async function decryptVault(buf,pw){
-  const raw=new Uint8Array(buf),salt=raw.slice(0,16);
-  const kb=await deriveKey(pw,salt);
-  const fr=b64uDec(new TextDecoder('ascii').decode(raw.slice(16)).trim());
-  if(fr[0]!==0x80)throw new Error('Invalid vault format');
-  const iv=fr.slice(9,25),ct=fr.slice(25,fr.length-32);
-  const ak=await crypto.subtle.importKey('raw',kb.slice(16),{name:'AES-CBC'},false,['decrypt']);
-  let pt;
-  try{pt=await crypto.subtle.decrypt({name:'AES-CBC',iv},ak,ct);}
-  catch(e){throw new Error('Λάθος master password — έλεγξε Caps Lock');}
-  try{return JSON.parse(new TextDecoder('utf-8').decode(pt));}
-  catch(e){throw new Error('Αποκρυπτογράφηση απέτυχε');}
-}
-
-/* ══ BIOMETRIC ══ */
-async function hasBiometric(){
-  try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(e){return false;}
-}
-async function _getDeviceKey(){
-  const stored=localStorage.getItem(BIO_DEV_KEY);
-  if(stored){const raw=Uint8Array.from(atob(stored),c=>c.charCodeAt(0));return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);}
-  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-  const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));
-  localStorage.setItem(BIO_DEV_KEY,btoa(String.fromCharCode(...raw)));
-  return key;
-}
-async function storeBioPw(pw){
-  const key=await _getDeviceKey();
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(pw));
-  const blob=new Uint8Array(12+enc.byteLength);
-  blob.set(iv,0);blob.set(new Uint8Array(enc),12);
-  localStorage.setItem(BIO_KEY,btoa(String.fromCharCode(...blob)));
-}
-async function loadBioPw(){
-  const stored=localStorage.getItem(BIO_KEY);if(!stored)return null;
-  const key=await _getDeviceKey();
-  const blob=Uint8Array.from(atob(stored),c=>c.charCodeAt(0));
-  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12)},key,blob.slice(12));return new TextDecoder().decode(pt);}
-  catch(e){return null;}
-}
-async function doBiometric(){
-  try{
-    const ok=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),userVerification:'required',timeout:60000}});
-    if(!ok)throw new Error();
-    const pw=await loadBioPw();
-    if(!pw){showScreen('screen-login');showPwSection();return;}
-    document.getElementById('master-pw').value=pw;
-    showScreen('screen-login');showPwSection();
-    await doUnlock();
-  }catch(e){showScreen('screen-login');showPwSection();}
-}
-
-/* ══ PASSWORD STRENGTH ══ */
-function pwStrength(pw){
-  if(!pw||pw.length<4)return{score:0,label:'Πολύ αδύναμο',color:'#e05555'};
-  let s=0;
-  if(pw.length>=8)s++;if(pw.length>=12)s++;if(pw.length>=16)s++;
-  if(/[A-Z]/.test(pw))s++;if(/[a-z]/.test(pw))s++;
-  if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;
-  if(s<=2)return{score:s,label:'Αδύναμο',color:'#e05555'};
-  if(s<=4)return{score:s,label:'Μέτριο',color:var_warn()};
-  if(s<=5)return{score:s,label:'Καλό',color:'#4caf50'};
-  return{score:s,label:'Ισχυρό',color:'#00c853'};
-}
-function var_warn(){return getComputedStyle(document.documentElement).getPropertyValue('--warn').trim()||'#c49a1a';}
-
-/* ══ TOTP ══ */
-function base32Dec(s){
-  const C='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  s=s.toUpperCase().replace(/[\s=]/g,'');
-  let bits='',bytes=[];
-  for(const c of s){const i=C.indexOf(c);if(i<0)continue;bits+=i.toString(2).padStart(5,'0');}
-  for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2));
-  return new Uint8Array(bytes);
-}
-async function genTOTP(secret){
-  const kd=base32Dec(secret);
-  const counter=Math.floor(Date.now()/1000/30);
-  const cb=new Uint8Array(8);let c=counter;
-  for(let i=7;i>=0;i--){cb[i]=c&0xff;c=Math.floor(c/256);}
-  const key=await crypto.subtle.importKey('raw',kd,{name:'HMAC',hash:'SHA-1'},false,['sign']);
-  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,cb));
-  const off=sig[19]&0xf;
-  const code=((sig[off]&0x7f)<<24)|(sig[off+1]<<16)|(sig[off+2]<<8)|sig[off+3];
-  return (code%1_000_000).toString().padStart(6,'0');
-}
-function isBase32(v){return /^[A-Z2-7\s=]{8,}$/i.test(String(v||'').trim());}
-function isMfaKey(k){const kl=k.toLowerCase();return kl.includes('mfa')||kl.includes('totp')||kl.includes('2fa')||kl.includes('otp');}
-
-function makeTotpCard(key,secret){
-  const card=document.createElement('div');card.className='totp-card';
-  const lbl=document.createElement('div');lbl.className='totp-lbl';lbl.textContent=`🔐 ${key}`;
-  card.appendChild(lbl);
-  const body=document.createElement('div');body.className='totp-body';
-  const codeEl=document.createElement('div');codeEl.className='totp-code';codeEl.textContent='------';
-  const right=document.createElement('div');right.className='totp-right';
-  const R=13,C=2*Math.PI*R;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('width','32');svg.setAttribute('height','32');svg.setAttribute('viewBox','0 0 32 32');svg.style.transform='rotate(-90deg)';
-  const bg=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  bg.setAttribute('cx','16');bg.setAttribute('cy','16');bg.setAttribute('r',R);bg.style.cssText='fill:none;stroke:rgba(0,200,83,.15);stroke-width:3';
-  const fg=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  fg.setAttribute('cx','16');fg.setAttribute('cy','16');fg.setAttribute('r',R);
-  fg.style.cssText=`fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:${C};transition:stroke-dashoffset .9s linear`;
-  svg.appendChild(bg);svg.appendChild(fg);
-  const secsEl=document.createElement('div');secsEl.className='totp-secs';
-  const cpBtn=document.createElement('button');cpBtn.className='totp-copy';cpBtn.title='Copy TOTP';cpBtn.textContent='⎘';
-  right.appendChild(svg);right.appendChild(secsEl);right.appendChild(cpBtn);
-  body.appendChild(codeEl);body.appendChild(right);card.appendChild(body);
-  let lastCode=null;
-  async function tick(){
-    const secs=30-(Math.floor(Date.now()/1000)%30);
-    secsEl.textContent=`${secs}s`;
-    fg.style.strokeDashoffset=C*(1-secs/30);
-    fg.style.stroke=secs<=5?'var(--danger)':'var(--accent)';
-    if(secs===30||lastCode===null){try{lastCode=await genTOTP(secret);codeEl.textContent=lastCode;}catch(e){codeEl.textContent='ERR';}}
-    codeEl.style.color=secs<=5?'var(--danger)':'var(--accent)';
-  }
-  tick();
-  const iv=setInterval(tick,1000);_totpIvs.push(iv);
-  cpBtn.onclick=()=>{
-    if(!lastCode)return;
-    navigator.clipboard.writeText(lastCode).then(()=>{cpBtn.textContent='✓';setTimeout(()=>cpBtn.textContent='⎘',1500);showToast('TOTP αντιγράφηκε');haptic('success');});
-    resetLockTimer();
-  };
-  return card;
-}
-
-/* ══ FAVICON AVATAR ══ */
-function makeFaviconAvatar(entry,av){
-  const el=document.createElement('div');el.className='entry-avatar';
-  el.style.background=av.color;el.style.color='#fff';el.textContent=av.letter;
-  const url=entry.LINK||entry.URL||entry['Public URL']||entry['C PANEL']||'';
-  let domain='';
-  try{if(url)domain=new URL(url).hostname;}catch{}
-  if(!domain){
-    const sub=getSub(entry);
-    if(sub&&sub.includes('.'))domain=sub;
-  }
-  if(domain){
-    const img=document.createElement('img');
-    img.src=FAVICON_BASE+domain;
-    img.alt='';
-    img.onload=()=>{el.textContent='';el.appendChild(img);}; // replace letter with favicon on load
-    img.onerror=()=>{}; // keep letter fallback
-  }
-  return el;
-}
-
-/* ══ UNLOCK ══ */
-async function doUnlock(){
-  const pw=document.getElementById('master-pw').value;if(!pw)return;
-  document.getElementById('btn-unlock').disabled=true;
-  showLoading('Σύνδεση με Drive…');hideError();
-  try{
-    let buf,cacheTime,fromCache=false;
-    try{
-      setStatus('Εύρεση vault…');
-      const file=await findVaultFile();
-      setStatus(`📁 ${file.name} — ${(file.size/1024).toFixed(0)}KB`);
-      buf=await downloadVaultFile(file.id);
-      localStorage.setItem(CACHE_KEY,ab2b64(buf));
-      localStorage.setItem(CACHE_KEY+'_time',file.modifiedTime);
-      cacheTime=file.modifiedTime;
-    }catch(e){
-      const cached=localStorage.getItem(CACHE_KEY);
-      if(cached){buf=b642ab(cached);cacheTime=localStorage.getItem(CACHE_KEY+'_time');fromCache=true;setStatus('📴 Offline — cached αντίγραφο');}
-      else throw e;
-    }
-    showLoading('Αποκρυπτογράφηση…');
-    vaultData=await decryptVault(buf,pw);
-    _sessionPw=pw;
-    sessionStorage.setItem(SESSION_KEY,JSON.stringify(vaultData));
-    if(await hasBiometric()&&!localStorage.getItem(BIO_KEY))storeBioPw(pw);
-    buildEntries();setSyncInfo(cacheTime,fromCache);
-    showScreen('screen-main','fade');resetLockTimer();hideLoading();_bindKb();
-    if(!localStorage.getItem(PIN_KEY))setupPin(pw);
-    document.getElementById('master-pw').value='';
-    if(fromCache)showToast('📴 Offline mode');
-    haptic('light');
-  }catch(e){
-    hideLoading();showError(e.message);
-    document.getElementById('btn-unlock').disabled=false;haptic('error');
-  }
-}
-
-/* ══ REFRESH ══ */
-function openRefreshModal(){
-  if(!googleToken){showToast('Δεν είσαι συνδεδεμένος με Google');return;}
-  if(_sessionPw){doRefreshWith(_sessionPw);return;}
-  document.getElementById('refresh-modal').classList.add('open');
-  setTimeout(()=>document.getElementById('refresh-pw').focus(),300);
-}
-async function doRefreshConfirm(){
-  const pw=document.getElementById('refresh-pw').value;if(!pw)return;
-  closeModal('refresh-modal');document.getElementById('refresh-pw').value='';
-  await doRefreshWith(pw);
-}
-async function doRefreshWith(pw){
-  const btn=document.getElementById('btn-refresh');btn.textContent='⏳';btn.disabled=true;
-  showLoading('Ανανέωση από Drive…');
-  try{
-    const file=await findVaultFile();
-    const buf=await downloadVaultFile(file.id);
-    localStorage.setItem(CACHE_KEY,ab2b64(buf));
-    localStorage.setItem(CACHE_KEY+'_time',file.modifiedTime);
-    vaultData=await decryptVault(buf,pw);
-    _sessionPw=pw;
-    sessionStorage.setItem(SESSION_KEY,JSON.stringify(vaultData));
-    buildEntries();setSyncInfo(file.modifiedTime,false);
-    hideLoading();showToast(`✓ Ανανεώθηκε · ${fmtDate(new Date(file.modifiedTime))}`);haptic('success');
-  }catch(e){hideLoading();showToast('❌ '+e.message);haptic('error');}
-  finally{btn.textContent='🔄';btn.disabled=false;}
-}
-
-/* ══ CHANGE MASTER PASSWORD ══ */
-function openChangeMasterModal(){
-  if(!vaultData){showToast('Άνοιξε πρώτα το vault');return;}
-  hideChangePwError();
-  document.getElementById('chg-current-pw').value='';
-  document.getElementById('chg-new-pw').value='';
-  document.getElementById('chg-confirm-pw').value='';
-  updateChangePwStrength();
-  document.getElementById('change-master-modal').classList.add('open');
-  setTimeout(()=>document.getElementById('chg-new-pw').focus(),250);
-}
-function closeChangeMasterModal(){
-  document.getElementById('change-master-modal').classList.remove('open');
-}
-function showChangePwError(msg){
-  const el=document.getElementById('chg-error');
-  el.textContent=msg; el.style.display='block';
-}
-function hideChangePwError(){
-  const el=document.getElementById('chg-error');
-  el.textContent=''; el.style.display='none';
-}
-function updateChangePwStrength(){
-  const pw=document.getElementById('chg-new-pw').value||'';
-  const s=pwStrength(pw);
-  const map=Math.min(100, Math.max(0, s.score*14 + (pw.length>=8?20:0)));
-  document.getElementById('chg-strength-label').textContent=pw?`Ισχύς: ${s.label}`:'Χρησιμοποίησε ισχυρό password.';
-  document.getElementById('chg-strength-label').style.color=pw?s.color:'var(--text2)';
-  const bar=document.getElementById('chg-strength-bar');
-  bar.style.width=(pw?map:0)+'%';
-  bar.style.background=pw?s.color:'var(--danger)';
-}
-function bytesToB64(bytes){
-  let s='';
-  const ch=8192;
-  for(let i=0;i<bytes.length;i+=ch) s+=String.fromCharCode(...bytes.subarray(i,i+ch));
-  return btoa(s);
-}
-function bytesToB64Url(bytes){
-  return bytesToB64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-
-async function encryptVaultData(data,pw){
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  const kb=await deriveKey(pw,salt);
-  const signKey=kb.slice(0,16);
-  const encKey=kb.slice(16);
-  const iv=crypto.getRandomValues(new Uint8Array(16));
-  const msg=new TextEncoder().encode(JSON.stringify(data));
-  const rem=msg.length%16;
-  const padLen=rem===0?16:(16-rem);
-  const padded=new Uint8Array(msg.length+padLen);
-  padded.set(msg,0); padded.fill(padLen,msg.length);
-  const aesKey=await crypto.subtle.importKey('raw',encKey,{name:'AES-CBC'},false,['encrypt']);
-  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},aesKey,padded));
-  const ts=Math.floor(Date.now()/1000);
-  const header=new Uint8Array(9);
-  header[0]=0x80;
-  const dv=new DataView(header.buffer);
-  dv.setBigUint64(1, BigInt(ts), false);
-  const body=new Uint8Array(header.length+iv.length+cipher.length);
-  body.set(header,0); body.set(iv,header.length); body.set(cipher,header.length+iv.length);
-  const hkey=await crypto.subtle.importKey('raw',signKey,{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  const mac=new Uint8Array(await crypto.subtle.sign('HMAC',hkey,body));
-  const token=new Uint8Array(body.length+mac.length);
-  token.set(body,0); token.set(mac,body.length);
-  const b64=bytesToB64Url(token);
-  const out=new Uint8Array(salt.length+b64.length);
-  out.set(salt,0);
-  out.set(new TextEncoder().encode(b64),salt.length);
-  return out.buffer;
-}
-async function uploadVaultFile(fileId, arrayBuffer){
-  const r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,{
-    method:'PATCH',
-    headers:{
-      'Authorization':'Bearer '+googleToken,
-      'Content-Type':'application/octet-stream'
-    },
-    body:arrayBuffer
-  });
-  if(r.status===401||r.status===403) throw new Error('Το Google token δεν έχει write πρόσβαση. Κάνε ξανά Sign in.');
-  if(!r.ok){
-    const txt=await r.text().catch(()=>r.statusText);
-    throw new Error(`Upload failed (${r.status}) ${txt||''}`.trim());
-  }
-  return await r.json().catch(()=>({}));
-}
-async function submitChangeMasterPassword(){
-  hideChangePwError();
-  const current=(document.getElementById('chg-current-pw').value||'').trim();
-  const next=document.getElementById('chg-new-pw').value||'';
-  const confirm=document.getElementById('chg-confirm-pw').value||'';
-  const btn=document.getElementById('chg-submit-btn');
-  const activePw=current||_sessionPw||'';
-  if(!next||!confirm){showChangePwError('Συμπλήρωσε το νέο password και την επιβεβαίωση.');return;}
-  if(next!==confirm){showChangePwError('Το νέο password και η επιβεβαίωση δεν ταιριάζουν.');return;}
-  if(next.length<6){showChangePwError('Το νέο password πρέπει να έχει τουλάχιστον 6 χαρακτήρες.');return;}
-  if(!activePw){showChangePwError('Δεν υπάρχει διαθέσιμο το τρέχον password στο session. Βάλε το χειροκίνητα.');return;}
-  if(!googleToken){showChangePwError('Δεν υπάρχει Google σύνδεση. Κάνε Sign in ξανά.');return;}
-  btn.disabled=true;
-  const oldText=btn.textContent;
-  btn.textContent='Αλλαγή…';
-  showLoading('Αλλαγή master password…');
-  try{
-    const file=await findVaultFile();
-    const encrypted=await encryptVaultData(vaultData,next);
-    await uploadVaultFile(file.id, encrypted);
-    localStorage.setItem(CACHE_KEY,ab2b64(encrypted));
-    const nowIso=new Date().toISOString();
-    localStorage.setItem(CACHE_KEY+'_time', nowIso);
-    _sessionPw=next;
-    document.getElementById('master-pw').value='';
-    if(localStorage.getItem(BIO_KEY)) await storeBioPw(next);
-    if(localStorage.getItem(PIN_KEY)) await updateStoredPinPassword(next);
-    setSyncInfo(nowIso,false);
-    closeChangeMasterModal();
-    hideLoading();
-    showToast('✓ Άλλαξε το master password');
-    haptic('success');
-  }catch(e){
-    hideLoading();
-    showChangePwError(e.message||'Η αλλαγή απέτυχε.');
-    haptic('error');
-  }finally{
-    btn.disabled=false;
-    btn.textContent=oldText;
-  }
-}
-
-/* ══ DATA ══ */
-function buildEntries(){
-  allEntries=[];
-  for(const [cat,info] of Object.entries(vaultData.categories||{})){
-    if(!info||typeof info!=='object'||Array.isArray(info))continue;
-    for(const e of (info.entries||[]))if(e&&hasRC(e))allEntries.push({entry:e,cat});
-    for(const [sub,se] of Object.entries(info.subcategories||{}))
-      if(Array.isArray(se))for(const e of se)if(e&&hasRC(e))allEntries.push({entry:e,cat,sub});
-  }
-  buildCatTabs();filterEntries();renderRecentBar();checkExpiryAlerts();
-}
-function getCats(){return Object.keys(vaultData?.categories||{}).filter(k=>vaultData.categories[k]&&typeof vaultData.categories[k]==='object');}
-function buildCatTabs(){
-  const scroll=document.getElementById('cat-scroll');scroll.innerHTML='';
-  for(const cat of['ALL',...getCats()]){
-    const count=cat==='ALL'?allEntries.length:allEntries.filter(e=>e.cat===cat).length;
-    if(cat!=='ALL'&&count===0)continue;
-    const p=document.createElement('div');p.className='cat-pill'+(cat===currentCat?' active':'');
-    const icon=CAT_ICONS[cat]||'📂';
-    p.innerHTML=`${icon} ${cat==='ALL'?'Όλα':cat} <span class="pcount">${count}</span>`;
-    p.onclick=()=>{currentCat=cat;_kbIdx=-1;buildCatTabs();filterEntries();haptic('selection');};
-    scroll.appendChild(p);
-  }
-}
-function hasRC(e){return Object.entries(e).some(([k,v])=>!k.startsWith('_')&&v&&String(v).trim());}
-function getTitle(e){
-  const tf=['Title','ΕΠΩΝΥΜΙΑ','Domain Name','Service','Name','Apps','ΔΙΑΧΕΙΡΙΣΗ','LOGIN WHM','Account','ΛΟΓΑΡΙΑΣΜΟΣ'];
-  for(const f of tf)if(e[f]&&typeof e[f]==='string'&&e[f].trim())return e[f].trim();
-  const skip=new Set(['Tags','Notes','URL','LINK','C PANEL','FTP','Password','PASS','EXTRA PASS','MFA - TOP PASS','Security Questions','Answers','email codes','email account','USER1 PASS','USER2 PASS']);
-  const uRe=/^[0-9a-f]{8}-[0-9a-f]{4}-/i;
-  for(const [k,v] of Object.entries(e)){
-    if(k.startsWith('_')||skip.has(k)||typeof v!=='string'||!v.trim())continue;
-    if(uRe.test(v.trim())||v.startsWith('http')||v.startsWith('ftp'))continue;
-    if(v.includes('@')&&v.includes('.'))continue;
-    return v.trim();
-  }
-  return '—';
-}
-function getSub(e){
-  const url=e.LINK||e.URL||e['Public URL']||e['C PANEL'];
-  if(url&&typeof url==='string')try{return new URL(url).hostname;}catch{return url;}
-  return e.Username||e.User||e.USER||e.USER1||e['Owner Email']||e.Email||e.IP||e['IP (Public)']||'';
-}
-function getAv(t){const ch=(t||'?')[0].toUpperCase();return{letter:ch,color:AV_COLORS[ch.charCodeAt(0)%AV_COLORS.length]};}
-function getEntryPw(e){
-  const d=e.Password||e.PASS||e['EXTRA PASS'];if(d)return d;
-  return Object.entries(e).find(([k,v])=>{const kl=k.toLowerCase();return kl.includes('pass')&&!kl.includes('mfa')&&!kl.includes('totp')&&v;})?.[1]||null;
-}
-function getEntryUser(e){return e.Username||e.User||e.USER||e.USER1||e['Owner Email']||e.Email||null;}
-function getEntryUrl(e){return e.LINK||e.URL||e['Public URL']||null;}
-
-/* ══ SEARCH ══ */
-function onSearchInput(){
-  const v=document.getElementById('search-input').value;
-  document.getElementById('search-clear').classList.toggle('visible',!!v);
-  _kbIdx=-1;filterEntries();
-}
-function clearSearch(){
-  document.getElementById('search-input').value='';
-  document.getElementById('search-clear').classList.remove('visible');
-  _kbIdx=-1;filterEntries();document.getElementById('search-input').focus();
-}
-function filterEntries(){
-  const q=(document.getElementById('search-input').value||'').toLowerCase().trim();
-  filteredEntries=allEntries.filter(({entry:e,cat})=>{
-    if(currentCat!=='ALL'&&cat!==currentCat)return false;
-    if(!q)return true;
-    return Object.values(e).some(v=>v!=null&&String(v).toLowerCase().includes(q));
-  });
-  renderList(q);
-}
-function renderList(q=''){
-  const list=document.getElementById('entry-list');list.innerHTML='';
-  const sorted=filteredEntries.slice().sort((a,b)=>{
-    const af=a.entry._favorite?0:1,bf=b.entry._favorite?0:1;
-    if(af!==bf)return af-bf;
-    return getTitle(a.entry).localeCompare(getTitle(b.entry),'el');
-  });
-  if(!sorted.length){
-    const es=document.createElement('div');es.className='empty-state';
-    const icon=document.createElement('div');icon.className='es-icon';icon.textContent=q?'🔍':'📭';
-    const p=document.createElement('p');p.innerHTML=q?`Δεν βρέθηκαν αποτελέσματα για <strong>${escHtml(q)}</strong>`:'Δεν υπάρχουν εγγραφές';
-    es.appendChild(icon);es.appendChild(p);list.appendChild(es);return;
-  }
-  const useGroups=!q&&currentCat==='ALL'&&sorted.length>10;
-  let lastG='';
-  sorted.forEach(({entry:e,cat,sub},idx)=>{
-    const title=getTitle(e),sub_=getSub(e),isFav=!!e._favorite,av=getAv(title);
-    const pw=getEntryPw(e),user=getEntryUser(e);
-    if(useGroups){
-      const g=isFav?'★':title[0]?.toUpperCase()||'#';
-      if(g!==lastG){const h=document.createElement('div');h.className='list-shdr';h.textContent=isFav?'★ Αγαπημένα':g;list.appendChild(h);lastG=g;}
-    }
-
-    // Wrap for swipe actions
-    const wrap=document.createElement('div');wrap.className='entry-wrap';
-
-    // Swipe-left actions background
-    const swipeActs=document.createElement('div');swipeActs.className='entry-swipe-actions';
-    const favBtn2=document.createElement('button');favBtn2.className='swipe-btn fav';
-    favBtn2.innerHTML=`${isFav?'★':'☆'}<span>${isFav?'Unfav':'Fav'}</span>`;
-    favBtn2.onclick=ev=>{ev.stopPropagation();e._favorite=!e._favorite;haptic('selection');renderList(q);};
-    const cpBtn2=document.createElement('button');cpBtn2.className='swipe-btn copy';
-    cpBtn2.innerHTML=`⎘<span>Copy</span>`;
-    cpBtn2.onclick=ev=>{ev.stopPropagation();if(pw){copyToClipboard(pw,'Password',e);}resetSwipe(wrap);};
-    swipeActs.appendChild(favBtn2);swipeActs.appendChild(cpBtn2);
-    wrap.appendChild(swipeActs);
-
-    const item=document.createElement('div');item.className='entry-item';
-    const ava=makeFaviconAvatar(e,av);
-    const info=document.createElement('div');info.className='entry-info';
-    const tEl=document.createElement('div');tEl.className='entry-title';tEl.innerHTML=highlightText(title,q);info.appendChild(tEl);
-    if(sub_){const s=document.createElement('div');s.className='entry-sub';s.textContent=sub_;info.appendChild(s);}
-    const acts=document.createElement('div');acts.className='entry-actions';
-    if(isFav){const f=document.createElement('span');f.className='badge-fav';f.textContent='★';acts.appendChild(f);}
-    if(user){
-      const ub=document.createElement('button');ub.className='qcopy';ub.title='Copy username';ub.textContent='👤';
-      ub.onclick=ev=>{ev.stopPropagation();copyToClipboard(String(user),'Username',e);resetLockTimer();};
-      acts.appendChild(ub);
-    }
-    if(pw){
-      const pb=document.createElement('button');pb.className='qcopy';pb.title='Copy password';pb.textContent='⎘';
-      pb.onclick=ev=>{ev.stopPropagation();copyToClipboard(String(pw),'Password',e);resetLockTimer();};
-      acts.appendChild(pb);
-    }
-    item.appendChild(ava);item.appendChild(info);item.appendChild(acts);
-    item.onclick=()=>{if(Math.abs(_swipeX(item))>5)return;openEntry(e,cat,sub);haptic('light');};
-    wrap.appendChild(item);
-    list.appendChild(wrap);
-
-    // Swipe-left gesture on this item
-    _attachSwipe(wrap,item);
-  });
-}
-
-/* ══ SWIPE-LEFT ON ENTRY (reveal actions) ══ */
-let _activeSwipeWrap=null;
-function resetSwipe(wrap){
-  if(!wrap)return;
-  wrap.querySelector('.entry-item').style.transform='';
-  _activeSwipeWrap=null;
-}
-function _swipeX(el){
-  const t=el.style.transform;
-  const m=t.match(/translateX\((-?[\d.]+)/);
-  return m?parseFloat(m[1]):0;
-}
-function _attachSwipe(wrap,item){
-  let sx=0,sy=0,dragging=false,startedSwipe=false;
-  item.addEventListener('touchstart',e=>{
-    // close any other open swipe
-    if(_activeSwipeWrap&&_activeSwipeWrap!==wrap){resetSwipe(_activeSwipeWrap);}
-    sx=e.touches[0].clientX;sy=e.touches[0].clientY;dragging=true;startedSwipe=false;
-  },{passive:true});
-  item.addEventListener('touchmove',e=>{
-    if(!dragging)return;
-    const dx=e.touches[0].clientX-sx,dy=Math.abs(e.touches[0].clientY-sy);
-    if(!startedSwipe&&dy>10){dragging=false;return;} // vertical scroll wins
-    if(Math.abs(dx)>5)startedSwipe=true;
-    if(!startedSwipe)return;
-    const swActsW=112; // 2 × 56px buttons
-    const newX=Math.max(-swActsW,Math.min(0,dx+_swipeX(item)));
-    item.style.transform=`translateX(${newX}px)`;
-    if(newX<-10)_activeSwipeWrap=wrap;
-  },{passive:true});
-  item.addEventListener('touchend',e=>{
-    if(!dragging)return;dragging=false;
-    const x=_swipeX(item);
-    if(x<-56){item.style.transform='translateX(-112px)';}// snap open
-    else{item.style.transform='';_activeSwipeWrap=null;} // snap closed
-  },{passive:true});
-}
-
-/* ══ DETAIL VIEW ══ */
-function openEntry(entry,cat,sub){
-  currentEntry={entry,cat,sub};resetLockTimer();
-  if(entry._uid)addRecent(entry._uid,getTitle(entry),cat);
-  while(_totpIvs.length)clearInterval(_totpIvs.pop());
-  document.getElementById('det-title').textContent=getTitle(entry);
-  document.getElementById('det-cat').textContent=sub?`${cat}  ›  ${sub}`:cat;
-  const fb=document.getElementById('det-fav-btn');
-  fb.textContent=entry._favorite?'★':'☆';fb.style.color=entry._favorite?'#f0c040':'';
-  // Share button — only show if there's a URL
-  const shareBtn=document.getElementById('det-share-btn');
-  shareBtn.style.display=getEntryUrl(entry)?'flex':'none';
-
-  const scroll=document.getElementById('detail-scroll');scroll.innerHTML='';
-  const isPwK=k=>{const kl=k.toLowerCase();return(kl.includes('pass')||kl.includes('secret'))&&!isMfaKey(k);};
-  const skipSet=new Set(['_uid','_favorite','_pinned','_tags','_linked','_client','_client_cat','_favorite_ts','_pinned_ts','Notes','Tags']);
-  const fo=['Title','ΕΠΩΝΥΜΙΑ','Domain Name','Service','Name','Apps','URL','LINK','Username','User','ΧΡΗΣΤΗΣ','Owner Email','Email','Password','PASS','EXTRA PASS','MFA'];
-  const allK=Object.keys(entry).filter(k=>!k.startsWith('_')&&!skipSet.has(k));
-  const ordK=[...fo.filter(k=>allK.includes(k)),...allK.filter(k=>!fo.includes(k))];
-  for(const key of ordK){
-    const val=entry[key];const vs=val!=null?String(val):'';if(!vs.trim())continue;
-    if(isMfaKey(key)&&isBase32(vs)){scroll.appendChild(makeTotpCard(key,vs.trim().replace(/\s/g,'').toUpperCase()));continue;}
-    const isUrl=key==='URL'||key==='LINK'||vs.startsWith('http');
-    const isPw=isPwK(key);
-    scroll.appendChild(mkFieldCard(key,vs,isUrl,isPw));
-  }
-  if(!scroll.children.length){
-    const es=mkEl('div','empty-state');es.style.paddingTop='50px';
-    es.appendChild(mkEl('div','es-icon','📭'));es.appendChild(mkEl('p','','Δεν υπάρχουν πεδία'));
-    scroll.appendChild(es);showScreen('screen-detail','slide');return;
-  }
-  const tags=entry._tags||(entry.Tags?String(entry.Tags).split(',').map(t=>t.trim()).filter(Boolean):[]);
-  if(tags.length){const c=mkCard('Tags');const r=mkEl('div','tag-row');tags.forEach(t=>{r.appendChild(mkEl('span','tag',t));});c.appendChild(r);scroll.appendChild(c);}
-  if(entry.Notes?.trim()){const c=mkCard('Notes');c.appendChild(mkEl('div','notes-val',entry.Notes));scroll.appendChild(c);}
-  if(entry._client?.trim()){const c=mkCard('👤 Client');c.appendChild(mkEl('div','field-value',entry._client));scroll.appendChild(c);}
-  const res=(entry._linked||[]).map(uid=>allEntries.find(({entry:e})=>e._uid===uid)).filter(Boolean);
-  if(res.length){
-    const c=mkCard('🔗 Συνδεδεμένες');const r=mkEl('div','linked-row');
-    res.forEach(({entry:le,cat:lc})=>{
-      const ch=mkEl('div','linked-chip');ch.appendChild(mkEl('span','',CAT_ICONS[lc]||'🔑'));
-      const d=document.createElement('div');d.appendChild(mkEl('div','linked-chip-title',getTitle(le)));d.appendChild(mkEl('div','linked-chip-cat',lc));
-      ch.appendChild(d);ch.onclick=()=>openEntry(le,lc);r.appendChild(ch);
-    });
-    c.appendChild(r);scroll.appendChild(c);
-  }
-  showScreen('screen-detail','slide');scroll.scrollTop=0;
-  acquireWakeLock();
-}
-
-/* ══ SHARE URL ══ */
-function shareEntryUrl(){
-  if(!currentEntry)return;
-  const url=getEntryUrl(currentEntry.entry);
-  if(!url){showToast('Δεν υπάρχει URL');return;}
-  const title=getTitle(currentEntry.entry);
-  if(navigator.share){navigator.share({title,url}).catch(()=>{});}
-  else{navigator.clipboard.writeText(url).then(()=>showToast('URL αντιγράφηκε'));}
-  resetLockTimer();
-}
-
-/* DOM helpers */
-function mkEl(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
-function mkCard(labelText){const c=mkEl('div','field-card');c.appendChild(mkEl('div','field-label',labelText));return c;}
-function mkFieldCard(key,val,isUrl,isPw){
-  const card=mkCard(key);const row=mkEl('div','field-row');
-  if(isUrl){
-    const a=document.createElement('a');a.className='field-value url-val';a.href=val;a.target='_blank';a.rel='noopener';a.textContent=val;
-    a.addEventListener('click',()=>resetLockTimer());
-    row.appendChild(a);row.appendChild(mkCopyBtn(val,key,null));
-  }else if(isPw){
-    const vEl=mkEl('div','field-value masked');vEl.textContent='••••••••';
-    const eyeBtn=mkEl('button','field-btn','👁');eyeBtn.title='Εμφάνιση';
-    eyeBtn.onclick=()=>{
-      const shown=!vEl.classList.contains('masked');
-      if(shown){vEl.textContent='••••••••';vEl.classList.add('masked');eyeBtn.textContent='👁';}
-      else{vEl.textContent=val;vEl.classList.remove('masked');eyeBtn.textContent='🙈';}
-      resetLockTimer();
-    };
-    row.appendChild(vEl);row.appendChild(eyeBtn);row.appendChild(mkCopyBtn(val,key,null));
-    // Password strength bar
-    const str=pwStrength(val);
-    const bar=document.createElement('div');bar.className='pw-strength';
-    const pct=Math.min(100,Math.round((str.score/7)*100));
-    bar.style.cssText=`background:${str.color};width:${pct}%`;
-    bar.title=`${str.label} (${pct}%)`;
-    card.appendChild(row);card.appendChild(bar);return card;
-  }else{
-    const vTap=mkEl('div','field-value',val);
-    vTap.style.cssText='cursor:pointer;-webkit-tap-highlight-color:rgba(0,200,83,.15)';
-    vTap.title='Tap για αντιγραφή';
-    vTap.onclick=()=>{copyToClipboard(val,key,currentEntry?.entry||null);resetLockTimer();};
-    row.appendChild(vTap);row.appendChild(mkCopyBtn(val,key,null));
-  }
-  card.appendChild(row);return card;
-}
-function mkCopyBtn(val,label,entry){
-  const b=mkEl('button','field-btn','⎘');b.title='Copy';
-  b.onclick=()=>{copyToClipboard(val,label,entry||currentEntry?.entry||null);resetLockTimer();};
-  return b;
-}
-
-/* ══ CLIPBOARD + RECENT COPY CHIP ══ */
-const CLIP_TTL=30; // seconds before clipboard auto-clear
-let _clipCdInterval=null;
-
-function copyToClipboard(val,label,entry){
-  navigator.clipboard.writeText(val).then(()=>{
-    showToast(`${label} αντιγράφηκε`);haptic('success');
-    showRecentChip(label,entry?getTitle(entry):'',val);
-  }).catch(()=>showToast('Σφάλμα αντιγραφής'));
-}
-function _clearClipNow(){
-  navigator.clipboard.writeText('').catch(()=>{});
-  clearInterval(_clipCdInterval);
-  const chip=document.getElementById('recent-chip');
-  chip.classList.remove('show');
-  showToast('🗑 Clipboard καθαρίστηκε');
-}
-function showRecentChip(label,entryTitle,val){
-  const chip=document.getElementById('recent-chip');
-  document.getElementById('rc-label').textContent=`📋 ${label}`;
-  document.getElementById('rc-sub').textContent=entryTitle?` · ${entryTitle}`:'';
-  chip.classList.add('show');
-  clearTimeout(_recentChipTimer);
-  clearInterval(_clipCdInterval);
-  // countdown
-  let secs=CLIP_TTL;
-  const cdEl=document.getElementById('rc-cd');
-  cdEl.textContent=` · 🗑 ${secs}s`;
-  _clipCdInterval=setInterval(()=>{
-    secs--;
-    if(secs<=0){
-      clearInterval(_clipCdInterval);
-      navigator.clipboard.writeText('').catch(()=>{});
-      chip.classList.remove('show');
-    } else {
-      cdEl.textContent=` · 🗑 ${secs}s`;
-    }
-  },1000);
-  _recentChipTimer=setTimeout(()=>chip.classList.remove('show'),CLIP_TTL*1000+200);
-}
-
-function goBack(){while(_totpIvs.length)clearInterval(_totpIvs.pop());releaseWakeLock();showScreen('screen-main','back');resetLockTimer();}
-
-/* ══ AUTO-LOCK with haptic warning ══ */
-function resetLockTimer(){
-  clearTimeout(lockTimer);clearTimeout(warnTimer);clearInterval(cdTimer);clearInterval(lockHapticTimer);
-  document.getElementById('lock-banner').classList.remove('show');
-  warnTimer=setTimeout(()=>{
-    let s=Math.round(WARN_BEFORE/1000);
-    const cdEl=document.getElementById('lock-cd');
-    cdEl.textContent=`${s}s`;document.getElementById('lock-banner').classList.add('show');
-    cdTimer=setInterval(()=>{s--;cdEl.textContent=`${s}s`;if(s<=0)clearInterval(cdTimer);},1000);
-    // Haptic pulse every 2s during last 10s
-    lockHapticTimer=setInterval(()=>{
-      const remaining=parseInt(document.getElementById('lock-cd').textContent)||0;
-      if(remaining<=10&&remaining>0)haptic('selection');
-      else if(remaining<=0)clearInterval(lockHapticTimer);
-    },2000);
-  },AUTO_LOCK-WARN_BEFORE);
-  lockTimer=setTimeout(lockVault,AUTO_LOCK);
-}
-function lockVault(){
-  clearTimeout(lockTimer);clearTimeout(warnTimer);clearInterval(cdTimer);clearInterval(lockHapticTimer);
-  while(_totpIvs.length)clearInterval(_totpIvs.pop());
-  document.getElementById('lock-banner').classList.remove('show');
-  document.getElementById('recent-chip').classList.remove('show');
-  releaseWakeLock();vaultData=null;allEntries=[];_sessionPw=null;
-  sessionStorage.removeItem(SESSION_KEY);currentEntry=null;_kbIdx=-1;
-  if(localStorage.getItem(BIO_KEY)&&googleToken)showScreen('screen-biometric');
-  else{showScreen('screen-login');if(googleToken)showPwSection();}
-  showToast('🔒 Vault κλειδώθηκε');
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&vaultData)resetLockTimer();});
-
-/* ══ SWIPE-BACK (detail → main) ══ */
-(function(){
-  let sx=0,sy=0,sw=false,det=null;
-  document.addEventListener('touchstart',e=>{
-    sx=e.touches[0].clientX;sy=e.touches[0].clientY;sw=sx<28;
-    det=document.getElementById('screen-detail');
-    if(sw)document.getElementById('swipe-hint').classList.add('show');
-  },{passive:true});
-  document.addEventListener('touchmove',e=>{
-    if(!sw||!det?.classList.contains('active'))return;
-    const dx=e.touches[0].clientX-sx,dy=Math.abs(e.touches[0].clientY-sy);
-    if(dx>0&&dy<80){det.style.transform=`translateX(${Math.min(dx,window.innerWidth)}px)`;det.style.opacity=Math.max(0,1-dx/300);}
-  },{passive:true});
-  document.addEventListener('touchend',e=>{
-    document.getElementById('swipe-hint').classList.remove('show');
-    if(sw&&det?.classList.contains('active')){
-      const dx=e.changedTouches[0].clientX-sx;
-      det.style.transform='';det.style.opacity='';
-      if(dx>90)goBack();
-    }else if(det){det.style.transform='';det.style.opacity='';}
-    sw=false;
-  },{passive:true});
-})();
-
-/* ══ PULL-TO-REFRESH ══ */
-(function(){
-  let sy=0,pulling=false;
-  const list=document.getElementById('entry-list'),ind=document.getElementById('ptr-indicator');
-  list.addEventListener('touchstart',e=>{if(list.scrollTop===0){sy=e.touches[0].clientY;pulling=true;}},{passive:true});
-  list.addEventListener('touchmove',e=>{
-    if(!pulling)return;const dy=e.touches[0].clientY-sy;
-    if(dy>10&&dy<80){ind.style.height=dy+'px';ind.style.opacity=Math.min(1,dy/50);}
-  },{passive:true});
-  list.addEventListener('touchend',e=>{
-    const dy=e.changedTouches[0].clientY-sy;
-    ind.style.height='0';ind.style.opacity='0';
-    if(dy>60&&pulling)openRefreshModal();pulling=false;
-  },{passive:true});
-  // Close any open swipe when tapping outside
-  list.addEventListener('touchstart',e=>{
-    if(_activeSwipeWrap&&!_activeSwipeWrap.contains(e.target))resetSwipe(_activeSwipeWrap);
-  },{passive:true});
-})();
-
-/* ══ THEME TOGGLE ══ */
-function toggleTheme(){
-  const cur=document.documentElement.getAttribute('data-theme')||'dark';
-  const next=cur==='dark'?'light':'dark';
-  document.documentElement.setAttribute('data-theme',next);
-  localStorage.setItem('vault_theme',next);
-  document.getElementById('btn-theme').textContent=next==='dark'?'☀️':'🌙';
-}
-(function initTheme(){
-  const t=localStorage.getItem('vault_theme')||
-    (matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');
-  document.documentElement.setAttribute('data-theme',t);
-  window.addEventListener('load',()=>{
-    const b=document.getElementById('btn-theme');
-    if(b)b.textContent=t==='dark'?'☀️':'🌙';
-  });
-})();
-
-/* ══ SCREENSHOT PROTECTION ══ */
-document.addEventListener('visibilitychange',()=>{
-  document.querySelectorAll('.screen').forEach(s=>
-    s.classList.toggle('screen-hidden', document.hidden));
-});
-
-/* ══ PIN UNLOCK ══ */
-const PIN_KEY='vault_pin_v1';
-let _pinBuf='';
-let _pinEncPw=null;
-
-async function _pinEncrypt(data){
-  const k=await _getDeviceKey();
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(data));
-  const blob=new Uint8Array(12+enc.byteLength);blob.set(iv);blob.set(new Uint8Array(enc),12);
-  return btoa(String.fromCharCode(...blob));
-}
-async function _pinDecrypt(b64){
-  const k=await _getDeviceKey();
-  const blob=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12)},k,blob.slice(12));
-  return new TextDecoder().decode(pt);
-}
-async function setupPin(pw){
-  const pin=prompt('Ορίστε 4ψήφιο PIN (ή Cancel για παράλειψη):');
-  if(!pin||pin.length!==4||!/^\d{4}$/.test(pin))return;
-  const blob=JSON.stringify({pin,pw});
-  localStorage.setItem(PIN_KEY,await _pinEncrypt(blob));
-  showToast('✅ PIN ορίστηκε');
-}
-async function updateStoredPinPassword(pw){
-  const b64=localStorage.getItem(PIN_KEY); if(!b64) return;
-  try{
-    const d=JSON.parse(await _pinDecrypt(b64));
-    if(!d.pin||!/^[0-9]{4}$/.test(d.pin)) return;
-    localStorage.setItem(PIN_KEY, await _pinEncrypt(JSON.stringify({pin:d.pin,pw})));
-  }catch(e){}
-}
-async function hasPin(){return !!localStorage.getItem(PIN_KEY);}
-async function getPinPw(pin){
-  const b64=localStorage.getItem(PIN_KEY);if(!b64)return null;
-  try{const d=JSON.parse(await _pinDecrypt(b64));return d.pin===pin?d.pw:null;}
-  catch(e){return null;}
-}
-function pinKey(k){
-  if(k==='clear'){_pinBuf='';_renderPinDots();}
-  else if(k==='del'){_pinBuf=_pinBuf.slice(0,-1);_renderPinDots();}
-  else if(_pinBuf.length<4){
-    _pinBuf+=k;_renderPinDots();haptic('selection');
-    if(_pinBuf.length===4)setTimeout(_submitPin,120);
-  }
-}
-function _renderPinDots(err){
-  for(let i=0;i<4;i++){
-    const d=document.getElementById('pd'+i);
-    d.classList.toggle('filled',i<_pinBuf.length);
-    d.classList.toggle('error',!!err);
-  }
-}
-async function _submitPin(){
-  const pw=await getPinPw(_pinBuf);
-  if(!pw){
-    _renderPinDots(true);haptic('error');
-    setTimeout(()=>{_pinBuf='';_renderPinDots();},700);
-    return;
-  }
-  _pinBuf='';_renderPinDots();
-  // Unlock with retrieved pw
-  document.getElementById('master-pw').value=pw;
-  await doUnlock();
-}
-
-/* ══ RECENTLY VIEWED ══ */
-const RECENT_KEY='vault_recent';
-const RECENT_MAX=6;
-function addRecent(entryUid,title,cat){
-  let arr=[];try{arr=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');}catch{}
-  arr=arr.filter(r=>r.uid!==entryUid);
-  arr.unshift({uid:entryUid,title,cat,ts:Date.now()});
-  arr=arr.slice(0,RECENT_MAX);
-  localStorage.setItem(RECENT_KEY,JSON.stringify(arr));
-}
-function renderRecentBar(){
-  let arr=[];try{arr=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');}catch{}
-  const bar=document.getElementById('recent-bar');
-  const row=document.getElementById('recent-row');
-  if(!arr.length||!vaultData){bar.style.display='none';return;}
-  // Filter to entries still existing
-  const valid=arr.filter(r=>allEntries.find(e=>e.entry._uid===r.uid));
-  if(!valid.length){bar.style.display='none';return;}
-  bar.style.display='block';
-  row.innerHTML='';
-  valid.forEach(r=>{
-    const pill=document.createElement('div');pill.className='recent-pill';
-    pill.textContent=r.title;
-    pill.onclick=()=>{
-      const found=allEntries.find(e=>e.entry._uid===r.uid);
-      if(found)openEntry(found.entry,found.cat,found.sub);
-    };
-    row.appendChild(pill);
-  });
-}
-
-/* ══ SEARCH HIGHLIGHT ══ */
-function highlightText(text,q){
-  if(!q)return escHtml(text);
-  const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
-  return escHtml(text).replace(re,'<mark>$1</mark>');
-}
-
-/* ══ PASSWORD GENERATOR ══ */
-function openGenModal(){
-  genPw();
-  document.getElementById('gen-modal').classList.add('open');
-}
-function genPw(){
-  const len=parseInt(document.getElementById('gen-len').value);
-  document.getElementById('gen-len-val').textContent=len;
-  let chars='';
-  if(document.getElementById('gen-upper').checked)chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  if(document.getElementById('gen-lower').checked)chars+='abcdefghijklmnopqrstuvwxyz';
-  if(document.getElementById('gen-num').checked)chars+='0123456789';
-  if(document.getElementById('gen-sym').checked)chars+='!@#$%^&*-_=+?';
-  if(!chars)chars='abcdefghijklmnopqrstuvwxyz';
-  const arr=new Uint32Array(len);crypto.getRandomValues(arr);
-  const pw=Array.from(arr,v=>chars[v%chars.length]).join('');
-  document.getElementById('gen-result').textContent=pw;
-}
-function copyGenPw(){
-  const pw=document.getElementById('gen-result').textContent;
-  if(!pw)return;
-  copyToClipboard(pw,'Generated PW',null);
-  closeModal('gen-modal');
-}
-
-/* ══ EXPIRY ALERTS (on unlock) ══ */
-function checkExpiryAlerts(){
-  if(!vaultData||!('Notification' in window))return;
-  const today=new Date();
-  const soon=[];
-  for(const [cat,info] of Object.entries(vaultData.categories||{})){
-    for(const e of (info.entries||[])){
-      for(const [k,v] of Object.entries(e)){
-        if(k.startsWith('_')||!v)continue;
-        const kl=k.toLowerCase();
-        if(!kl.includes('expir')&&!kl.includes('ανανέωση')&&!kl.includes('ανανεωση'))continue;
-        const fmts=['%Y-%m-%d','%d/%m/%Y','%d-%m-%Y'];
-        let d=null;
-        const s=String(v).trim();
-        // try parse
-        const m1=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-        const m2=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-        if(m1)d=new Date(m1[1],m1[2]-1,m1[3]);
-        else if(m2)d=new Date(m2[3],m2[2]-1,m2[1]);
-        if(!d)continue;
-        const days=Math.round((d-today)/(1000*60*60*24));
-        if(days>=0&&days<=30)soon.push({title:getTitle(e),cat,days,field:k});
-      }
-    }
-  }
-  if(!soon.length)return;
-  const msg=soon.slice(0,3).map(x=>`${x.title}: ${x.days===0?'ΣΗΜΕΡΑ':x.days+'μ'}`).join(', ');
-  const extra=soon.length>3?` +${soon.length-3} ακόμα`:'';
-  // Android requires ServiceWorkerRegistration.showNotification()
-  // Use SW if available, fall back to Notification API for desktop
-  function _sendNotif(){
-    const opts={body:msg+extra,icon:'./icon-192.png',badge:'./icon-192.png'};
-    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
-      navigator.serviceWorker.ready.then(reg=>{
-        reg.showNotification('⏳ Vault — Λήξεις',opts);
-      }).catch(()=>{try{new Notification('⏳ Vault — Λήξεις',opts);}catch(e){}});
-    } else {
-      try{new Notification('⏳ Vault — Λήξεις',opts);}catch(e){}
-    }
-  }
-  if(Notification.permission==='granted'){
-    _sendNotif();
-  } else if(Notification.permission!=='denied'){
-    Notification.requestPermission().then(p=>{
-      if(p==='granted') _sendNotif();
-    });
-  }
-  // Also show in-app toast
-  showToast('⏳ '+soon.length+' λήξεις σύντομα');
-}
-
-/* ══ HAPTIC ══ */
-function haptic(t){
-  if(!navigator.vibrate)return;
-  if(t==='light')navigator.vibrate(6);
-  else if(t==='success')navigator.vibrate([8,40,8]);
-  else if(t==='error')navigator.vibrate([20,60,20]);
-  else if(t==='selection')navigator.vibrate(4);
-}
-
-/* ══ UI HELPERS ══ */
-function showScreen(id,anim){
-  const prev=document.querySelector('.screen.active'),next=document.getElementById(id);
-  if(prev===next)return;
-  if(prev){
-    if(anim==='back'){prev.classList.add('anim-si');setTimeout(()=>prev.classList.remove('anim-si'),300);}
-    prev.classList.remove('active');
-  }
-  next.classList.add('active');
-  if(anim==='slide'){next.classList.add('anim-si');setTimeout(()=>next.classList.remove('anim-si'),300);}
-  else if(anim==='fade'){next.classList.add('anim-fi');setTimeout(()=>next.classList.remove('anim-fi'),250);}
-}
-function showLoading(t){document.getElementById('loading-text').textContent=t||'Φόρτωση…';document.getElementById('loading').classList.remove('hidden');}
-function hideLoading(){document.getElementById('loading').classList.add('hidden');}
-function showError(m){const e=document.getElementById('login-error');e.textContent=m;e.style.display='block';}
-function hideError(){document.getElementById('login-error').style.display='none';}
-function setStatus(m){document.getElementById('login-status').textContent=m;}
-function setSyncInfo(time,offline){
-  if(!time)return;
-  const txt=fmtDate(new Date(time))+(offline?' · offline':'');
-  document.getElementById('vault-sync-txt').textContent=`Sync: ${txt}`;
-  document.getElementById('vault-info-row').style.display='flex';
-}
-function fmtDate(dt){return dt.toLocaleDateString('el',{day:'numeric',month:'short'})+' '+dt.toLocaleTimeString('el',{hour:'2-digit',minute:'2-digit'});}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-function modalBgClick(e,id){if(e.target===document.getElementById(id))closeModal(id);}
-function toggleFPw(id){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}
-function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function ab2b64(buf){const b=new Uint8Array(buf);let s='';const ch=8192;for(let i=0;i<b.length;i+=ch)s+=String.fromCharCode(...b.subarray(i,i+ch));return btoa(s);}
-function b642ab(b64){const bin=atob(b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer;}
-let _toastTimer;
-function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
-/* ══ WAKE LOCK ══ */
-let _wakeLock=null;
-async function acquireWakeLock(){
-  if(!('wakeLock' in navigator))return;
-  try{
-    _wakeLock=await navigator.wakeLock.request('screen');
-    document.getElementById('wake-dot').classList.add('on');
-    _wakeLock.addEventListener('release',()=>{
-      document.getElementById('wake-dot').classList.remove('on');
-      _wakeLock=null;
-    });
-  }catch(e){}
-}
-function releaseWakeLock(){
-  if(_wakeLock){_wakeLock.release();_wakeLock=null;}
-  document.getElementById('wake-dot').classList.remove('on');
-}
-// Re-acquire after visibility change (OS can release it)
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&_wakeLock===null&&
-     document.getElementById('screen-detail').classList.contains('active'))
-    acquireWakeLock();
-});
-
-/* ══ MANIFEST SHORTCUTS ══ */
-(function handleShortcut(){
-  const p=new URLSearchParams(location.search);
-  const action=p.get('action');
-  if(!action)return;
-  history.replaceState(null,'',location.pathname);
-  if(action==='search'){
-    // After vault unlocks, focus search
-    const _origBuild=window.buildEntries;
-    window.buildEntries=function(){_origBuild();setTimeout(()=>{
-      const s=document.getElementById('search-input');
-      if(s&&document.getElementById('screen-main').classList.contains('active'))s.focus();
-    },300);window.buildEntries=_origBuild;};
-  }
-  if(action==='copylast'){
-    const _origBuild=window.buildEntries;
-    window.buildEntries=function(){
-      _origBuild();
-      const last=allEntries[0];
-      if(last){const pw=getEntryPw(last.entry);if(pw)copyToClipboard(pw,'Password',last.entry);}
-      window.buildEntries=_origBuild;
-    };
-  }
-})();
-
-['touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>{if(vaultData)resetLockTimer();},{passive:true}));
-</script>
-<script>
-if('serviceWorker' in navigator)
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
+<script src="./app.js?v=20261218-r2" integrity="sha384-WVPsTXoCBijms93TSSsc6uKCdavkhLa+intbL94oFG0p+ueZyiqlKPqPX/YmQt9E" defer></script>
 </body>
 </html>

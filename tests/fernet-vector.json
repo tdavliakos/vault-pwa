@@ -1,0 +1,16 @@
+{
+  "pw": "Synthetic-Master-Password!42",
+  "data": {
+    "categories": {
+      "TEST": {
+        "entries": [
+          {
+            "Title": "Fixture only",
+            "Password": "not-a-real-secret"
+          }
+        ]
+      }
+    }
+  },
+  "vault": "AAECAwQFBgcICQoLDA0OD2dBQUFBQUJsVV9FQU42eFkyWE1TcmQxX2QxNXB2ZHdLckIxLVdwa1AwVERaUTNZVF96TkJTVEM2RW9scEVCZ3FIT2stdndid0lHYy15TGtCTHhzaGpsYnUxY052SERYUDJXdzJOYVlkZl9MRjZKc2JjQ1poT2ZIS0pKQ1o3ekJZQjZoR21mUUk5WkgwNWdBb2lYVXJjZDRsUzg3MlVBLVFKSkhzb1Y5TllPdXBjdndCcEs1OHRSczVpa0NNUS1IUzc2YmJDa0VqWTZUTA=="
+}
